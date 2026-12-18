@@ -1,0 +1,80 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f3f5f8;
+  color: #182434;
+  font-family: system-ui, sans-serif;
+}
+
+.board {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1 {
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+}
+
+.goal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 1.5rem;
+}
+
+.goal-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: clamp(7rem, 27vw, 12rem);
+  padding: 0.5rem;
+  border: 1px solid #a6b2c2;
+  border-radius: 0.5rem;
+  background: white;
+}
+
+.goal-cell--central {
+  border-color: #2456a6;
+  background: #e2edff;
+}
+
+.cell-label {
+  font-size: clamp(0.7rem, 2.5vw, 0.9rem);
+  font-weight: 650;
+}
+
+.cell-text {
+  flex: 1;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.goal-cell:focus-within {
+  outline: 2px solid #2456a6;
+  outline-offset: 1px;
+}
+
+@media (min-width: 40rem) {
+  .board {
+    padding: 2rem;
+  }
+
+  .goal-grid {
+    gap: 0.75rem;
+  }
+
+  .goal-cell {
+    padding: 0.9rem;
+  }
+}
