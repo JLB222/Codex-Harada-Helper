@@ -9,9 +9,14 @@
   </head>
   <body>
     <main class="board">
-      <h1>Central goal grid</h1>
-      <p>Select any box to enter text. Your changes are saved in this browser.</p>
-      <div class="goal-grid" id="goal-grid" aria-label="Central goal grid"></div>
+      <h1>Harada goal board</h1>
+      <p>Enter your goal and pillars, then add supporting actions to each pillar. Changes are saved in this browser.</p>
+      <div class="board-layout" id="board-layout">
+        <section class="board-group board-group--central" aria-labelledby="central-heading">
+          <h2 id="central-heading">Central goal</h2>
+          <div class="goal-grid" id="goal-grid"></div>
+        </section>
+      </div>
     </main>
   </body>
 </html>

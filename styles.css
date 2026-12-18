@@ -10,7 +10,7 @@ body {
 }
 
 .board {
-  max-width: 44rem;
+  max-width: 90rem;
   margin: 0 auto;
   padding: 1rem;
 }
@@ -24,14 +24,33 @@ h1 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.4rem;
+}
+
+.board-layout {
+  display: grid;
+  gap: 1.25rem;
   margin-top: 1.5rem;
+}
+
+.board-group {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid #d2d9e3;
+  border-radius: 0.75rem;
+  background: #e9edf3;
+}
+
+.board-group h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
 }
 
 .goal-cell {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: clamp(7rem, 27vw, 12rem);
+  min-height: 6rem;
   padding: 0.5rem;
   border: 1px solid #a6b2c2;
   border-radius: 0.5rem;
@@ -41,6 +60,13 @@ h1 {
 .goal-cell--central {
   border-color: #2456a6;
   background: #e2edff;
+}
+
+.cell-value {
+  margin: auto 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .cell-label {
@@ -76,5 +102,24 @@ h1 {
 
   .goal-cell {
     padding: 0.9rem;
+  }
+}
+
+@media (min-width: 72rem) {
+  .board-layout {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "pillar1 pillar2 pillar3"
+      "pillar4 central pillar5"
+      "pillar6 pillar7 pillar8";
+    align-items: stretch;
+  }
+
+  .board-group--central {
+    grid-area: central;
+  }
+
+  .board-group:not(.board-group--central) {
+    grid-area: var(--group-area);
   }
 }
