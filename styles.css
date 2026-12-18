@@ -35,7 +35,7 @@ h1 {
 .board-group {
   min-width: 0;
   padding: 0.75rem;
-  border: 1px solid #d2d9e3;
+  border: 3px solid #d2d9e3;
   border-radius: 0.75rem;
   background: #e9edf3;
 }
@@ -60,6 +60,54 @@ h1 {
 .goal-cell--central {
   border-color: #2456a6;
   background: #e2edff;
+}
+
+.goal-cell--pillar,
+.board-group--pillar,
+.board-group--pillar .goal-cell {
+  border-color: var(--pillar-color, #a6b2c2);
+}
+
+.cell-editor {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pillar-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  font-size: clamp(0.7rem, 2.5vw, 0.9rem);
+}
+
+.color-picker {
+  flex: 0 0 auto;
+  font: inherit;
+  width: 1.3em;
+  height: 1.3em;
+  padding: 0;
+  border: 1px solid #a6b2c2;
+  border-radius: 0.2em;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.color-picker::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-picker::-webkit-color-swatch {
+  border: 0;
+  border-radius: 0.15em;
+}
+
+.color-picker::-moz-color-swatch {
+  border: 0;
+  border-radius: 0.15em;
 }
 
 .cell-value {

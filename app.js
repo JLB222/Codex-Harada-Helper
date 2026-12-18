@@ -6,6 +6,10 @@ const goalGrid = document.querySelector("#goal-grid");
 const storageKey = "haradaHelper.centralGoalGrid";
 // Store supporting actions separately from the central grid.
 const actionsStorageKey = "haradaHelper.pillarActions";
+// Store the border colors independently of the text.
+const colorsStorageKey = "haradaHelper.pillarColors";
+// Match the original cell border color by default.
+const defaultPillarColor = "#a6b2c2";
 // List the positions surrounding the middle cell.
 const surroundingPositions = [0, 1, 2, 3, 5, 6, 7, 8];
 
@@ -42,35 +46,98 @@ function saveValues(key, values) {
 const goalValues = loadValues(storageKey, 9);
 // Restore eight actions for each of the eight pillars.
 const actionValues = loadValues(actionsStorageKey, 64);
+// Accept only valid hexadecimal colors from storage.
+const pillarColors = loadValues(colorsStorageKey, 8).map((color) =>
+  /^#[0-9a-f]{6}$/i.test(color) ? color : defaultPillarColor
+);
 // Keep references to the mirrored pillar titles.
 const pillarTitles = [];
+// Keep references to the linked cells and groups.
+const pillarCells = [];
+// Track each action group as it is created.
+const pillarGroups = [];
+// Give each text field a unique label target.
+let nextFieldId = 0;
 
 // Create an editable labeled cell.
 function createEditableCell(labelText, value, onChange, isCentral = false) {
-  // Create a label so the whole cell can focus its input.
-  const cell = document.createElement("label");
+  // Create a container for the editor and optional color picker.
+  const cell = document.createElement("div");
   // Apply the shared cell style.
   cell.className = "goal-cell";
   // Highlight the central goal cell when appropriate.
   if (isCentral) cell.classList.add("goal-cell--central");
+  // Associate the text field with its visible label.
+  const editor = document.createElement("div");
+  // Let the editor fill the cell.
+  editor.className = "cell-editor";
   // Create the visible field label.
-  const label = document.createElement("span");
+  const label = document.createElement("label");
   // Style the label.
   label.className = "cell-label";
   // Set the field name.
   label.textContent = labelText;
   // Create a multiline input.
   const input = document.createElement("textarea");
+  // Connect the label even when it moves beside a picker.
+  input.id = `cell-field-${nextFieldId++}`;
+  // Associate the visible label with this text field.
+  label.htmlFor = input.id;
   // Style the input.
   input.className = "cell-text";
   // Restore the field value.
   input.value = value;
   // Save edits through the supplied callback.
   input.addEventListener("input", () => onChange(input.value));
-  // Place the label and input inside the cell.
-  cell.append(label, input);
+  // Place the label and input inside the editor.
+  editor.append(label, input);
+  // Add the editor to the cell.
+  cell.append(editor);
   // Return the completed cell.
   return cell;
+}
+
+// Apply the same border color to a pillar and its action grid.
+function updatePillarColor(pillarIndex) {
+  // Read the current color.
+  const color = pillarColors[pillarIndex];
+  // Color the central pillar cell.
+  pillarCells[pillarIndex]?.style.setProperty("--pillar-color", color);
+  // Color the action group and its cells through inheritance.
+  pillarGroups[pillarIndex]?.style.setProperty("--pillar-color", color);
+}
+
+// Add a separate, accessible color picker to a pillar cell.
+function addPillarColorPicker(cell, pillarIndex) {
+  // Create a row for the pillar label and color swatch.
+  const labelRow = document.createElement("div");
+  // Style the row to keep both controls on the same line.
+  labelRow.className = "pillar-label-row";
+  // Move the existing text label into the row.
+  labelRow.append(cell.querySelector(".cell-label"));
+  // Create the color input.
+  const picker = document.createElement("input");
+  // Style the native input as a compact swatch.
+  picker.className = "color-picker";
+  // Use the browser's color selection control.
+  picker.type = "color";
+  // Restore the saved color.
+  picker.value = pillarColors[pillarIndex];
+  // Identify the pillar for assistive technology.
+  picker.setAttribute("aria-label", `Pillar ${pillarIndex + 1} border color`);
+  // Update the linked borders as the color changes.
+  picker.addEventListener("input", () => {
+    // Remember the selected color.
+    pillarColors[pillarIndex] = picker.value;
+    // Refresh both linked borders.
+    updatePillarColor(pillarIndex);
+    // Save the color choices.
+    saveValues(colorsStorageKey, pillarColors);
+  });
+  // Place the swatch beside the pillar label.
+  labelRow.append(picker);
+  // Keep the label row above the text field.
+  cell.prepend(labelRow);
 }
 
 // Update a pillar group heading and center when its text changes.
@@ -102,6 +169,17 @@ goalValues.forEach((value, position) => {
     // Update the matching group for pillar fields.
     if (pillarIndex !== -1) updatePillarTitle(pillarIndex);
   }, position === 4);
+  // Add color controls only to the eight pillar cells.
+  if (pillarIndex !== -1) {
+    // Mark this cell for pillar border styling.
+    cell.classList.add("goal-cell--pillar");
+    // Retain the cell for color updates.
+    pillarCells[pillarIndex] = cell;
+    // Add the color picker.
+    addPillarColorPicker(cell, pillarIndex);
+    // Apply the restored color.
+    updatePillarColor(pillarIndex);
+  }
   // Add the field to the central grid.
   goalGrid.append(cell);
 });
@@ -111,7 +189,11 @@ surroundingPositions.forEach((position, pillarIndex) => {
   // Create the group container.
   const group = document.createElement("section");
   // Style the group.
-  group.className = "board-group";
+  group.className = "board-group board-group--pillar";
+  // Retain the group for linked border updates.
+  pillarGroups[pillarIndex] = group;
+  // Apply the pillar's current color to the group.
+  updatePillarColor(pillarIndex);
   // Place the group around the central grid on wide screens.
   group.style.setProperty("--group-area", `pillar${pillarIndex + 1}`);
   // Create the group heading.
