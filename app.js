@@ -8,19 +8,21 @@ const storageKey = "haradaHelper.centralGoalGrid";
 const actionsStorageKey = "haradaHelper.pillarActions";
 // Store the border colors independently of the text.
 const colorsStorageKey = "haradaHelper.pillarColors";
+// Store completion separately so action text stays unchanged.
+const completionStorageKey = "haradaHelper.actionCompletion";
 // Match the original cell border color by default.
 const defaultPillarColor = "#a6b2c2";
 // List the positions surrounding the middle cell.
 const surroundingPositions = [0, 1, 2, 3, 5, 6, 7, 8];
 
-// Load an array of strings with the expected length.
-function loadValues(key, length) {
+// Load an array of the expected type and length.
+function loadValues(key, length, defaultValue = "") {
   // Handle unavailable storage and malformed saved data.
   try {
     // Read and parse the saved array.
     const values = JSON.parse(localStorage.getItem(key));
     // Return only valid saved values.
-    if (Array.isArray(values) && values.length === length && values.every((value) => typeof value === "string")) {
+    if (Array.isArray(values) && values.length === length && values.every((value) => typeof value === typeof defaultValue)) {
       // Use the saved array.
       return values;
     }
@@ -28,7 +30,7 @@ function loadValues(key, length) {
     // Fall back to empty fields when reading fails.
   }
   // Provide empty fields for a new board.
-  return Array(length).fill("");
+  return Array(length).fill(defaultValue);
 }
 
 // Save an array without interrupting editing if storage is blocked.
@@ -46,6 +48,8 @@ function saveValues(key, values) {
 const goalValues = loadValues(storageKey, 9);
 // Restore eight actions for each of the eight pillars.
 const actionValues = loadValues(actionsStorageKey, 64);
+// Restore each action's checked state.
+const actionCompletion = loadValues(completionStorageKey, 64, false);
 // Accept only valid hexadecimal colors from storage.
 const pillarColors = loadValues(colorsStorageKey, 8).map((color) =>
   /^#[0-9a-f]{6}$/i.test(color) ? color : defaultPillarColor
@@ -112,7 +116,7 @@ function addPillarColorPicker(cell, pillarIndex) {
   // Create a row for the pillar label and color swatch.
   const labelRow = document.createElement("div");
   // Style the row to keep both controls on the same line.
-  labelRow.className = "pillar-label-row";
+  labelRow.className = "cell-label-row";
   // Move the existing text label into the row.
   labelRow.append(cell.querySelector(".cell-label"));
   // Create the color input.
@@ -137,6 +141,37 @@ function addPillarColorPicker(cell, pillarIndex) {
   // Place the swatch beside the pillar label.
   labelRow.append(picker);
   // Keep the label row above the text field.
+  cell.prepend(labelRow);
+}
+
+// Place a completion checkbox beside an action's text label.
+function addActionCheckbox(cell, actionIndex) {
+  // Create a row for the label and checkbox.
+  const labelRow = document.createElement("div");
+  // Use the same layout as the pillar color controls.
+  labelRow.className = "cell-label-row";
+  // Move the text label into the row.
+  labelRow.append(cell.querySelector(".cell-label"));
+  // Create a native checkbox.
+  const checkbox = document.createElement("input");
+  // Identify the control as a checkbox.
+  checkbox.type = "checkbox";
+  // Style the checkbox.
+  checkbox.className = "action-checkbox";
+  // Restore the saved completion state.
+  checkbox.checked = actionCompletion[actionIndex];
+  // Identify both the action and its pillar for assistive technology.
+  checkbox.setAttribute("aria-label", `Mark action ${actionIndex % 8 + 1} in pillar ${Math.floor(actionIndex / 8) + 1} complete`);
+  // Save the state whenever the checkbox changes.
+  checkbox.addEventListener("change", () => {
+    // Update this action's completion state.
+    actionCompletion[actionIndex] = checkbox.checked;
+    // Persist all completion states.
+    saveValues(completionStorageKey, actionCompletion);
+  });
+  // Place the checkbox beside the action label.
+  labelRow.append(checkbox);
+  // Keep the row above the text field.
   cell.prepend(labelRow);
 }
 
@@ -238,6 +273,8 @@ surroundingPositions.forEach((position, pillarIndex) => {
       // Persist all actions.
       saveValues(actionsStorageKey, actionValues);
     });
+    // Add the completion control to the action cell.
+    addActionCheckbox(cell, actionIndex);
     // Add the action to the grid.
     grid.append(cell);
   }

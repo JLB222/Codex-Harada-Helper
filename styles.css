@@ -75,12 +75,21 @@ h1 {
   min-width: 0;
 }
 
-.pillar-label-row {
+.cell-label-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.25rem;
   font-size: clamp(0.7rem, 2.5vw, 0.9rem);
+}
+
+.action-checkbox {
+  flex: 0 0 auto;
+  width: 1.15em;
+  height: 1.15em;
+  margin: 0;
+  accent-color: var(--pillar-color, #2456a6);
+  cursor: pointer;
 }
 
 .color-picker {
