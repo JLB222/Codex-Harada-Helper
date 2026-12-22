@@ -2,6 +2,10 @@
 const boardLayout = document.querySelector("#board-layout");
 // Find the existing central grid.
 const goalGrid = document.querySelector("#goal-grid");
+// Find the daily reset control and its status message.
+const resetButton = document.querySelector("#reset-completion");
+// Find the live status message.
+const resetStatus = document.querySelector("#reset-status");
 // Preserve the original storage key for the central grid.
 const storageKey = "haradaHelper.centralGoalGrid";
 // Store supporting actions separately from the central grid.
@@ -50,6 +54,8 @@ const goalValues = loadValues(storageKey, 9);
 const actionValues = loadValues(actionsStorageKey, 64);
 // Restore each action's checked state.
 const actionCompletion = loadValues(completionStorageKey, 64, false);
+// Keep the checkbox elements so they can be reset together.
+const actionCheckboxes = [];
 // Accept only valid hexadecimal colors from storage.
 const pillarColors = loadValues(colorsStorageKey, 8).map((color) =>
   /^#[0-9a-f]{6}$/i.test(color) ? color : defaultPillarColor
@@ -160,10 +166,14 @@ function addActionCheckbox(cell, actionIndex) {
   checkbox.className = "action-checkbox";
   // Restore the saved completion state.
   checkbox.checked = actionCompletion[actionIndex];
+  // Keep this checkbox at its corresponding action index.
+  actionCheckboxes[actionIndex] = checkbox;
   // Identify both the action and its pillar for assistive technology.
   checkbox.setAttribute("aria-label", `Mark action ${actionIndex % 8 + 1} in pillar ${Math.floor(actionIndex / 8) + 1} complete`);
   // Save the state whenever the checkbox changes.
   checkbox.addEventListener("change", () => {
+    // Clear the previous reset message when progress changes.
+    resetStatus.textContent = "";
     // Update this action's completion state.
     actionCompletion[actionIndex] = checkbox.checked;
     // Persist all completion states.
@@ -217,6 +227,21 @@ goalValues.forEach((value, position) => {
   }
   // Add the field to the central grid.
   goalGrid.append(cell);
+});
+
+// Clear only completion states when the user starts a new day.
+resetButton.addEventListener("click", () => {
+  // Uncheck every action in both the saved state and the page.
+  actionCheckboxes.forEach((checkbox, actionIndex) => {
+    // Clear the stored completion value.
+    actionCompletion[actionIndex] = false;
+    // Update the visible checkbox.
+    checkbox.checked = false;
+  });
+  // Persist the reset without changing goals, actions or colors.
+  saveValues(completionStorageKey, actionCompletion);
+  // Announce the completed reset.
+  resetStatus.textContent = "It's a brand new day!";
 });
 
 // Create a surrounding grid for each pillar.
